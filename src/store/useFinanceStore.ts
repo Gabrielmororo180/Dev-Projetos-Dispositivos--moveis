@@ -25,6 +25,8 @@ interface FinanceState {
   search: string;
   load: () => Promise<void>;
   addTransaction: (transaction: NewTransaction) => Promise<void>;
+  updateTransaction: (id: number, transaction: NewTransaction) => Promise<void>;
+  removeTransaction: (id: number) => Promise<void>;
   setFilter: (filter: TransactionFilter) => Promise<void>;
   setSearch: (search: string) => Promise<void>;
 }
@@ -40,6 +42,11 @@ export const useFinanceStore = create<FinanceState>()((set, get) => {
     const { filter, search } = get();
     const filteredTransactions = await TransactionRepository.findAll({ filter, search });
     if (requestId === filterRequestId) set({ filteredTransactions });
+  };
+
+  const reloadTransactions = async () => {
+    set({ transactions: await TransactionRepository.findAll() });
+    await reloadFiltered();
   };
 
   return {
@@ -61,8 +68,18 @@ export const useFinanceStore = create<FinanceState>()((set, get) => {
     addTransaction: async (transaction) => {
       // Segunda barreira: o que chega ao banco passa pelo mesmo schema do formulário.
       await TransactionRepository.create(transactionSchema.parse(transaction) as NewTransaction);
-      set({ transactions: await TransactionRepository.findAll() });
-      await reloadFiltered();
+      await reloadTransactions();
+    },
+    updateTransaction: async (id, transaction) => {
+      await TransactionRepository.update(
+        id,
+        transactionSchema.parse(transaction) as NewTransaction,
+      );
+      await reloadTransactions();
+    },
+    removeTransaction: async (id) => {
+      await TransactionRepository.remove(id);
+      await reloadTransactions();
     },
     setFilter: async (filter) => {
       set({ filter });
