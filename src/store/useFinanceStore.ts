@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { BudgetRepository } from '@/repositories/BudgetRepository';
 import { CategoryRepository } from '@/repositories/CategoryRepository';
 import { TransactionRepository, type NewTransaction } from '@/repositories/TransactionRepository';
+import { transactionSchema } from '@/schemas/transaction';
 import type { Budget, Category, Transaction, TransactionFilter } from '@/types/finance';
 import { currentMonth } from '@/utils/date';
 import {
@@ -58,7 +59,8 @@ export const useFinanceStore = create<FinanceState>()((set, get) => {
       await reloadFiltered();
     },
     addTransaction: async (transaction) => {
-      await TransactionRepository.create(transaction);
+      // Segunda barreira: o que chega ao banco passa pelo mesmo schema do formulário.
+      await TransactionRepository.create(transactionSchema.parse(transaction) as NewTransaction);
       set({ transactions: await TransactionRepository.findAll() });
       await reloadFiltered();
     },
