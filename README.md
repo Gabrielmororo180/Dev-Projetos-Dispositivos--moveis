@@ -1,5 +1,7 @@
 # FinPulse - Gestão Financeira Pessoal Inteligente
 
+![Card de destaques do FinPulse](docs/card_destaques.png)
+
 > Aplicativo móvel para controle financeiro pessoal, definição de metas de orçamento e análise de despesas. Projeto desenvolvido na disciplina de Desenvolvimento de Projetos para Dispositivos Móveis (TSI35A) - UTFPR.
 
 ---
