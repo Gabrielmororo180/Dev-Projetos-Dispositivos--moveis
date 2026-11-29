@@ -1,5 +1,7 @@
 # FinPulse - Gestão Financeira Pessoal Inteligente
 
+![Card de destaques do FinPulse](docs/card_destaques.png)
+
 > Aplicativo móvel para controle financeiro pessoal, definição de metas de orçamento e análise de despesas. Projeto desenvolvido na disciplina de Desenvolvimento de Projetos para Dispositivos Móveis (TSI35A) - UTFPR.
 
 ---
@@ -56,12 +58,6 @@ Além do controle de caixa tradicional, o aplicativo oferece acompanhamento visu
   - [ ] Usar o servidor MCP do banco (https://banco.mcp.ai) para importar o extrato e os saldos reais das contas, em vez do lançamento apenas manual.
 
 As funcionalidades adicionais que ficaram sem marcação estão justificadas na seção "Atualizações desde o último checkpoint".
-
----
-
-## Card de destaques
-
-![Card de destaques do FinPulse](docs/card_destaques.png)
 
 ---
 
