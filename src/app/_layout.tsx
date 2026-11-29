@@ -76,6 +76,11 @@ export default function RootLayout() {
             name="categorias/editar/[id]"
             options={{ title: 'Editar Categoria', presentation: 'modal' }}
           />
+          <Stack.Screen name="meta/nova" options={{ title: 'Nova Meta', presentation: 'modal' }} />
+          <Stack.Screen
+            name="meta/editar/[id]"
+            options={{ title: 'Editar Meta', presentation: 'modal' }}
+          />
           <Stack.Screen name="+not-found" options={{ title: 'Página não encontrada' }} />
         </Stack>
       )}

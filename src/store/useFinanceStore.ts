@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 
-import { BudgetRepository } from '@/repositories/BudgetRepository';
+import { BudgetRepository, type NewBudget } from '@/repositories/BudgetRepository';
 import { CategoryRepository, type NewCategory } from '@/repositories/CategoryRepository';
 import { TransactionRepository, type NewTransaction } from '@/repositories/TransactionRepository';
 import { transactionSchema } from '@/schemas/transaction';
@@ -30,6 +30,9 @@ interface FinanceState {
   addCategory: (category: NewCategory) => Promise<void>;
   updateCategory: (id: number, category: NewCategory) => Promise<void>;
   removeCategory: (id: number) => Promise<void>;
+  addBudget: (budget: NewBudget) => Promise<void>;
+  updateBudget: (id: number, budget: NewBudget) => Promise<void>;
+  removeBudget: (id: number) => Promise<void>;
   setFilter: (filter: TransactionFilter) => Promise<void>;
   setSearch: (search: string) => Promise<void>;
 }
@@ -58,6 +61,10 @@ export const useFinanceStore = create<FinanceState>()((set, get) => {
       BudgetRepository.findAll(),
     ]);
     set({ categories, budgets });
+  };
+
+  const reloadBudgets = async () => {
+    set({ budgets: await BudgetRepository.findAll() });
   };
 
   return {
@@ -99,6 +106,18 @@ export const useFinanceStore = create<FinanceState>()((set, get) => {
     updateCategory: async (id, category) => {
       await CategoryRepository.update(id, category);
       await reloadCategories();
+    },
+    addBudget: async (budget) => {
+      await BudgetRepository.create(budget);
+      await reloadBudgets();
+    },
+    updateBudget: async (id, budget) => {
+      await BudgetRepository.update(id, budget);
+      await reloadBudgets();
+    },
+    removeBudget: async (id) => {
+      await BudgetRepository.remove(id);
+      await reloadBudgets();
     },
     // Lança CategoryInUseError se houver transações; as metas da categoria saem junto (CASCADE).
     removeCategory: async (id) => {
@@ -144,6 +163,10 @@ export function useTransaction(id: number) {
 export function useCategoriesById() {
   const categories = useFinanceStore((state) => state.categories);
   return useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+}
+
+export function useBudget(id: number) {
+  return useFinanceStore((state) => state.budgets.find((b) => b.id === id));
 }
 
 export function useCategory(id: number | undefined) {

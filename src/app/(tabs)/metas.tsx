@@ -28,6 +28,14 @@ export default function MetasScreen() {
         </Pressable>
       </View>
 
+      <Pressable
+        onPress={() => router.push({ pathname: '/meta/nova', params: { mes: currentMonth() } })}
+        accessibilityRole="button"
+        className="items-center rounded-xl bg-brand py-4 active:bg-brand-dark"
+      >
+        <Text className="text-base font-semibold text-white">Nova meta</Text>
+      </Pressable>
+
       <Card>
         <Text className="text-sm text-slate-500">Orçamento total previsto</Text>
         <Text className="mt-1 text-2xl font-bold text-slate-800">
@@ -51,19 +59,31 @@ export default function MetasScreen() {
             <EmptyState title="Nenhuma meta definida para este mês" />
           ) : (
             progress.map((item) => (
-              <BudgetProgress
+              <Pressable
                 key={item.budget.id}
-                title={item.category.nome}
-                spent={item.gasto}
-                limit={item.budget.valor_limite}
-                category={item.category}
-              />
+                onPress={() =>
+                  router.push({
+                    pathname: '/meta/editar/[id]',
+                    params: { id: String(item.budget.id) },
+                  })
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`Editar meta de ${item.category.nome}`}
+              >
+                <BudgetProgress
+                  title={item.category.nome}
+                  spent={item.gasto}
+                  limit={item.budget.valor_limite}
+                  category={item.category}
+                />
+              </Pressable>
             ))
           )}
         </Card.Body>
         <Card.Footer>
           <Text className="text-xs text-slate-400">
-            Verde até 79%, amarelo de 80% a 99% e vermelho a partir de 100% do limite.
+            Verde até 79%, amarelo de 80% a 99% e vermelho a partir de 100% do limite. Toque em uma
+            meta para editar.
           </Text>
         </Card.Footer>
       </Card>
