@@ -3,15 +3,21 @@ import { Pressable, Text, View } from 'react-native';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import type { Category, Transaction } from '@/types/finance';
 import { formatShortDate } from '@/utils/date';
-import { formatSignedCurrency } from '@/utils/format';
+import { formatSignedCurrency, formatSignedCurrencyHidden } from '@/utils/format';
 
 interface TransactionItemProps {
   transaction: Transaction;
   category?: Category;
+  hideValue?: boolean;
   onPress?: (id: number) => void;
 }
 
-export function TransactionItem({ transaction, category, onPress }: TransactionItemProps) {
+export function TransactionItem({
+  transaction,
+  category,
+  hideValue = false,
+  onPress,
+}: TransactionItemProps) {
   const isIncome = transaction.tipo === 'receita';
 
   return (
@@ -35,7 +41,9 @@ export function TransactionItem({ transaction, category, onPress }: TransactionI
 
       <View className="items-end">
         <Text className={`font-semibold ${isIncome ? 'text-income' : 'text-expense'}`}>
-          {formatSignedCurrency(transaction.valor, transaction.tipo)}
+          {hideValue
+            ? formatSignedCurrencyHidden(transaction.tipo)
+            : formatSignedCurrency(transaction.valor, transaction.tipo)}
         </Text>
         {transaction.status === 'pendente' && (
           <Text className="text-xs font-medium text-warning">Pendente</Text>

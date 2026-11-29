@@ -12,6 +12,7 @@ import {
   useMonthSummary,
   useRecentTransactions,
 } from '@/store/useFinanceStore';
+import { useSettingsStore, useValuesHidden } from '@/store/useSettingsStore';
 import type { TransactionType } from '@/types/finance';
 import { currentMonth, formatMonthLabel } from '@/utils/date';
 
@@ -20,6 +21,8 @@ export default function DashboardScreen() {
   const summary = useMonthSummary();
   const recent = useRecentTransactions(5);
   const categoriesById = useCategoriesById();
+  const hidden = useValuesHidden();
+  const toggleHideValues = useSettingsStore((state) => state.toggleHideValues);
 
   const openNewTransaction = (tipo?: TransactionType) =>
     router.push({ pathname: '/transacao/nova', params: tipo ? { tipo } : {} });
@@ -30,14 +33,25 @@ export default function DashboardScreen() {
   return (
     <View className="flex-1">
       <ScrollView contentContainerClassName="gap-4 p-4 pb-24">
-        <View>
-          <Text className="text-sm text-slate-500">Bem-vindo de volta</Text>
-          <Text className="text-xl font-bold text-slate-800">
-            Resumo de {formatMonthLabel(currentMonth())}
-          </Text>
+        <View className="flex-row items-start justify-between">
+          <View>
+            <Text className="text-sm text-slate-500">Bem-vindo de volta</Text>
+            <Text className="text-xl font-bold text-slate-800">
+              Resumo de {formatMonthLabel(currentMonth())}
+            </Text>
+          </View>
+          <Pressable
+            onPress={toggleHideValues}
+            accessibilityRole="button"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 active:bg-slate-50"
+          >
+            <Text className="text-sm font-medium text-brand">
+              {hidden ? 'Mostrar valores' : 'Ocultar valores'}
+            </Text>
+          </Pressable>
         </View>
 
-        <SummaryCard label="Saldo disponível" value={balance} variant="balance" />
+        <SummaryCard label="Saldo disponível" value={balance} variant="balance" hidden={hidden} />
 
         <View className="flex-row gap-3">
           <SummaryCard
@@ -45,12 +59,14 @@ export default function DashboardScreen() {
             label="Receitas do mês"
             value={summary.receitas}
             variant="income"
+            hidden={hidden}
           />
           <SummaryCard
             className="flex-1"
             label="Despesas do mês"
             value={summary.despesas}
             variant="expense"
+            hidden={hidden}
           />
         </View>
 
@@ -87,6 +103,7 @@ export default function DashboardScreen() {
                   key={transaction.id}
                   transaction={transaction}
                   category={categoriesById.get(transaction.categoria_id)}
+                  hideValue={hidden}
                   onPress={openTransaction}
                 />
               ))
