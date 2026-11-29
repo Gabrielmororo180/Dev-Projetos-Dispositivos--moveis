@@ -1,16 +1,10 @@
 import { getDatabase } from '@/database/client';
+import { CategoryInUseError } from '@/types/errors';
 import type { Category, CategoryIcon, TransactionType } from '@/types/finance';
 
 type CategoryRow = Omit<Category, 'icone'> & { icone: string };
 
 export type NewCategory = Omit<Category, 'id'>;
-
-export class CategoryInUseError extends Error {
-  constructor() {
-    super('A categoria possui transações e não pode ser excluída.');
-    this.name = 'CategoryInUseError';
-  }
-}
 
 const toCategory = (row: CategoryRow): Category => ({ ...row, icone: row.icone as CategoryIcon });
 
