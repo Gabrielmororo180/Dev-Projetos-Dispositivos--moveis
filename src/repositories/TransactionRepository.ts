@@ -6,13 +6,6 @@ export type NewTransaction = Omit<Transaction, 'id'>;
 export interface TransactionQuery {
   filter?: TransactionFilter;
   search?: string;
-  limit?: number;
-  offset?: number;
-}
-
-export interface MonthTotals {
-  receitas: number;
-  despesas: number;
 }
 
 const COLUMNS = 'id, descricao, valor, data, tipo, categoria_id, status, observacao';
@@ -22,12 +15,7 @@ const escapeLike = (term: string) => term.replace(/[\\%_]/g, (char) => `\\${char
 
 export const TransactionRepository = {
   // Ordenação igual à de sortByDateDesc: data decrescente e id decrescente.
-  async findAll({
-    filter = 'todas',
-    search = '',
-    limit,
-    offset = 0,
-  }: TransactionQuery = {}): Promise<Transaction[]> {
+  async findAll({ filter = 'todas', search = '' }: TransactionQuery = {}): Promise<Transaction[]> {
     const db = await getDatabase();
     const conditions: string[] = [];
     const params: (string | number)[] = [];
@@ -43,11 +31,8 @@ export const TransactionRepository = {
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-    const paging = limit === undefined ? '' : 'LIMIT ? OFFSET ?';
-    if (limit !== undefined) params.push(limit, offset);
-
     return db.getAllAsync<Transaction>(
-      `SELECT ${COLUMNS} FROM transacao ${where} ORDER BY data DESC, id DESC ${paging}`,
+      `SELECT ${COLUMNS} FROM transacao ${where} ORDER BY data DESC, id DESC`,
       params,
     );
   },
@@ -93,28 +78,5 @@ export const TransactionRepository = {
   async remove(id: number): Promise<void> {
     const db = await getDatabase();
     await db.runAsync('DELETE FROM transacao WHERE id = ?', id);
-  },
-
-  // Saldo considera apenas o que já foi pago ou recebido.
-  async getBalance(): Promise<number> {
-    const db = await getDatabase();
-    const row = await db.getFirstAsync<{ saldo: number | null }>(
-      `SELECT SUM(CASE tipo WHEN 'receita' THEN valor ELSE -valor END) AS saldo
-       FROM transacao WHERE status = 'pago'`,
-    );
-    return row?.saldo ?? 0;
-  },
-
-  // month no formato YYYY-MM.
-  async getMonthTotals(month: string): Promise<MonthTotals> {
-    const db = await getDatabase();
-    const row = await db.getFirstAsync<{ receitas: number | null; despesas: number | null }>(
-      `SELECT
-         SUM(CASE WHEN tipo = 'receita' THEN valor END) AS receitas,
-         SUM(CASE WHEN tipo = 'despesa' THEN valor END) AS despesas
-       FROM transacao WHERE substr(data, 1, 7) = ?`,
-      month,
-    );
-    return { receitas: row?.receitas ?? 0, despesas: row?.despesas ?? 0 };
   },
 };

@@ -41,6 +41,7 @@ export const CATEGORY_COLORS = [
   '#0ea5e9',
   '#14b8a6',
   '#059669',
+  '#10b981',
   '#22c55e',
   '#eab308',
   '#64748b',

@@ -1,18 +1,8 @@
 import { getDatabase } from '@/database/client';
+import { DuplicateBudgetError } from '@/types/errors';
 import type { Budget } from '@/types/finance';
 
 export type NewBudget = Omit<Budget, 'id'>;
-
-export interface BudgetWithSpent extends Budget {
-  gasto: number;
-}
-
-export class DuplicateBudgetError extends Error {
-  constructor() {
-    super('Já existe uma meta para esta categoria neste mês.');
-    this.name = 'DuplicateBudgetError';
-  }
-}
 
 const COLUMNS = 'id, categoria_id, valor_limite, mes_ano';
 
@@ -35,33 +25,9 @@ export const BudgetRepository = {
     return db.getAllAsync<Budget>(`SELECT ${COLUMNS} FROM meta ORDER BY mes_ano DESC, id`);
   },
 
-  async findByMonth(month: string): Promise<Budget[]> {
-    const db = await getDatabase();
-    return db.getAllAsync<Budget>(
-      `SELECT ${COLUMNS} FROM meta WHERE mes_ano = ? ORDER BY id`,
-      month,
-    );
-  },
-
   async findById(id: number): Promise<Budget | null> {
     const db = await getDatabase();
     return db.getFirstAsync<Budget>(`SELECT ${COLUMNS} FROM meta WHERE id = ?`, id);
-  },
-
-  // Metas do mês com o total de despesas da categoria no mesmo mês.
-  async findByMonthWithSpent(month: string): Promise<BudgetWithSpent[]> {
-    const db = await getDatabase();
-    return db.getAllAsync<BudgetWithSpent>(
-      `SELECT m.id, m.categoria_id, m.valor_limite, m.mes_ano,
-              COALESCE((
-                SELECT SUM(t.valor) FROM transacao t
-                WHERE t.categoria_id = m.categoria_id
-                  AND t.tipo = 'despesa'
-                  AND substr(t.data, 1, 7) = m.mes_ano
-              ), 0) AS gasto
-       FROM meta m WHERE m.mes_ano = ? ORDER BY m.id`,
-      month,
-    );
   },
 
   async create(budget: NewBudget): Promise<number> {

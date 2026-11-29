@@ -4,7 +4,7 @@ import { Pressable, KeyboardAvoidingView, Platform, ScrollView, Text, View } fro
 import { CategoryForm } from '@/components/CategoryForm';
 import { EmptyState } from '@/components/EmptyState';
 import { useCategory, useFinanceStore } from '@/store/useFinanceStore';
-import { CategoryInUseError } from '@/repositories/CategoryRepository';
+import { CategoryInUseError } from '@/types/errors';
 import { confirmDestructive, notify } from '@/utils/confirm';
 
 export default function EditarCategoriaScreen() {
