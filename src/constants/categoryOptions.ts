@@ -1,0 +1,48 @@
+import type { CategoryIcon } from '@/types/finance';
+
+// Opções oferecidas no cadastro de categorias; as categorias padrão usam valores daqui.
+export const CATEGORY_ICONS = [
+  'cart',
+  'home',
+  'car',
+  'game-controller',
+  'medkit',
+  'tv',
+  'school',
+  'briefcase',
+  'laptop',
+  'trending-up',
+  'restaurant',
+  'cafe',
+  'bus',
+  'airplane',
+  'gift',
+  'paw',
+  'shirt',
+  'fitness',
+  'wallet',
+  'cash',
+  'bulb',
+  'phone-portrait',
+  'musical-notes',
+  'build',
+  'heart',
+  'book',
+  'bicycle',
+  'construct',
+] as const satisfies readonly CategoryIcon[];
+
+export const CATEGORY_COLORS = [
+  '#f97316',
+  '#ef4444',
+  '#ec4899',
+  '#8b5cf6',
+  '#6366f1',
+  '#0ea5e9',
+  '#14b8a6',
+  '#059669',
+  '#22c55e',
+  '#eab308',
+  '#64748b',
+  '#78716c',
+] as const;

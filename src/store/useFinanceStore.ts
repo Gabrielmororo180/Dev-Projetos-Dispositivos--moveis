@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 
 import { BudgetRepository } from '@/repositories/BudgetRepository';
-import { CategoryRepository } from '@/repositories/CategoryRepository';
+import { CategoryRepository, type NewCategory } from '@/repositories/CategoryRepository';
 import { TransactionRepository, type NewTransaction } from '@/repositories/TransactionRepository';
 import { transactionSchema } from '@/schemas/transaction';
 import type { Budget, Category, Transaction, TransactionFilter } from '@/types/finance';
@@ -27,6 +27,9 @@ interface FinanceState {
   addTransaction: (transaction: NewTransaction) => Promise<void>;
   updateTransaction: (id: number, transaction: NewTransaction) => Promise<void>;
   removeTransaction: (id: number) => Promise<void>;
+  addCategory: (category: NewCategory) => Promise<void>;
+  updateCategory: (id: number, category: NewCategory) => Promise<void>;
+  removeCategory: (id: number) => Promise<void>;
   setFilter: (filter: TransactionFilter) => Promise<void>;
   setSearch: (search: string) => Promise<void>;
 }
@@ -47,6 +50,14 @@ export const useFinanceStore = create<FinanceState>()((set, get) => {
   const reloadTransactions = async () => {
     set({ transactions: await TransactionRepository.findAll() });
     await reloadFiltered();
+  };
+
+  const reloadCategories = async () => {
+    const [categories, budgets] = await Promise.all([
+      CategoryRepository.findAll(),
+      BudgetRepository.findAll(),
+    ]);
+    set({ categories, budgets });
   };
 
   return {
@@ -80,6 +91,19 @@ export const useFinanceStore = create<FinanceState>()((set, get) => {
     removeTransaction: async (id) => {
       await TransactionRepository.remove(id);
       await reloadTransactions();
+    },
+    addCategory: async (category) => {
+      await CategoryRepository.create(category);
+      await reloadCategories();
+    },
+    updateCategory: async (id, category) => {
+      await CategoryRepository.update(id, category);
+      await reloadCategories();
+    },
+    // Lança CategoryInUseError se houver transações; as metas da categoria saem junto (CASCADE).
+    removeCategory: async (id) => {
+      await CategoryRepository.remove(id);
+      await reloadCategories();
     },
     setFilter: async (filter) => {
       set({ filter });
