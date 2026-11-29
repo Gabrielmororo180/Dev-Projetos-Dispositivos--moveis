@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Card } from '@/components/Card';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { ProgressBar } from '@/components/ProgressBar';
 import { useExpensesByCategory, useMonthSummary } from '@/store/useFinanceStore';
-import { currentMonth, formatMonthLabel, monthName, previousMonth } from '@/utils/date';
+import { currentMonth, monthName, previousMonth } from '@/utils/date';
 import { formatCurrency, formatPercent } from '@/utils/format';
 
 interface SummaryRowProps {
@@ -24,7 +26,7 @@ function SummaryRow({ label, value, valueClassName = 'text-slate-800' }: Summary
 }
 
 export default function RelatoriosScreen() {
-  const month = currentMonth();
+  const [month, setMonth] = useState(currentMonth());
   const lastMonth = previousMonth(month);
   const summary = useMonthSummary(month);
   const lastSummary = useMonthSummary(lastMonth);
@@ -33,7 +35,7 @@ export default function RelatoriosScreen() {
 
   return (
     <ScrollView contentContainerClassName="gap-4 p-4 pb-8">
-      <Text className="text-xl font-bold text-slate-800">{formatMonthLabel(month)}</Text>
+      <MonthSwitcher month={month} onChange={setMonth} />
 
       <Card>
         <Card.Header title="Balanço do mês" />
@@ -49,7 +51,7 @@ export default function RelatoriosScreen() {
           />
           <Text className="mt-1 text-xs text-slate-500">
             {summary.saldo >= 0
-              ? `Você economizou ${formatPercent(savingsRate)} do que recebeu este mês.`
+              ? `Você economizou ${formatPercent(savingsRate)} do que recebeu neste mês.`
               : 'As despesas do mês superaram as receitas.'}
           </Text>
         </Card.Footer>
