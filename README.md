@@ -200,7 +200,7 @@ Legenda: `[x]` tarefa concluída, `[ ]` tarefa pendente. Tarefas marcadas com _(
 | **Sprint 3** | Semanas 5 e 6 | **Setup e Roteamento** | [x] Criação do projeto Expo com template TypeScript.<br>[x] Configuração de workflow no Git (Branches, PRs e commits semânticos).<br>[x] Estruturação do Expo Router com layouts aninhados (`Tabs` e `Stack`).<br>[x] Configuração de tema e biblioteca de ícones.<br>[x] _(nova)_ Configuração de ESLint e Prettier.<br>[x] _(nova)_ Ajuste do projeto para o Expo SDK 57, versão suportada pelo Expo Go das lojas. | Concluído |
 | **Sprint 4** | Semanas 7 a 9 | **UI e Componentização** | [x] Configuração do NativeWind (Tailwind CSS) para estilização.<br>[x] Criação de componentes reutilizáveis em `src/components/` (12 componentes, entre eles `Card`, `SummaryCard` e `TransactionItem`).<br>[x] Implementação de dados mockados para testes visuais.<br>[x] _(nova)_ Store global com Zustand alimentado pelos mocks.<br>[x] _(nova)_ Telas Dashboard, Extrato, Metas, Relatórios, Nova Transação e Detalhes estilizadas e populadas.<br>[ ] Gravação do vídeo demonstrativo parcial.<br>[ ] **Entrega: Checkpoint 2**. | Em entrega |
 | **Sprint 5** | Semanas 10 a 12 | **Persistência e Validação** | [x] Criação do banco SQLite local (`expo-sqlite`) e migrations.<br>[x] Implementação de `TransactionRepository`, `CategoryRepository` e `BudgetRepository`.<br>[x] _(nova)_ Substituição dos mocks do store pelos repositories.<br>[x] _(nova)_ Edição e exclusão de transações.<br>[x] _(nova)_ Cadastro de categorias e de metas mensais.<br>[x] Criação dos schemas de validação com **Zod** para os formulários.<br>[x] Tratamento de erros, feedback visual e cálculo de balanços por categoria.<br>[x] _(nova)_ Modo "Ocultar Valores" no Dashboard, salvo com AsyncStorage.<br>[x] _(nova)_ Navegação por mês em Metas e Relatórios. | Concluído |
-| **Sprint 6** | Semanas 13 a 15 | **Build, Ajustes e Defesa** | [x] _(nova)_ Configuração do EAS Build (`eas.json` e identificador do pacote Android).<br>[ ] Geração da build final do APK Android via **EAS Build**.<br>[ ] Criação de Release no GitHub com o `.apk` anexado.<br>[ ] Geração da imagem de destaques no Gerador de Cards da disciplina.<br>[ ] Gravação e publicação do vídeo final de defesa (máx. 7 min).<br>[ ] **Entrega: Checkpoint Final**. | Em andamento |
+| **Sprint 6** | Semanas 13 a 15 | **Build, Ajustes e Defesa** | [x] _(nova)_ Configuração do EAS Build (`eas.json` e identificador do pacote Android).<br>[x] Geração da build final do APK Android via **EAS Build** (`eas build --local`, perfil `preview`).<br>[x] Criação de Release no GitHub com o `.apk` anexado ([v1.0.0](https://github.com/Gabrielmororo180/Dev-Projetos-Dispositivos--moveis/releases/tag/v1.0.0)).<br>[ ] Geração da imagem de destaques no Gerador de Cards da disciplina.<br>[ ] Gravação e publicação do vídeo final de defesa (máx. 7 min).<br>[ ] **Entrega: Checkpoint Final**. | Em andamento |
 
 ---
 
@@ -248,7 +248,7 @@ No Checkpoint Final o app deixou de usar dados fake: tudo é salvo no SQLite do 
 
 ### Próximas etapas
 
-Gerar o APK com o EAS Build, publicá-lo como Release no GitHub, montar a imagem de destaques e gravar o vídeo de defesa.
+O APK foi gerado e publicado na [Release v1.0.0](https://github.com/Gabrielmororo180/Dev-Projetos-Dispositivos--moveis/releases/tag/v1.0.0). Falta montar a imagem de destaques e gravar o vídeo de defesa.
 
 ---
 
@@ -308,8 +308,11 @@ Com o servidor rodando, leia o QR Code com o Expo Go (Android) ou com a câmera 
 # primeira vez: cria o projeto na conta Expo e grava o id no app.json
 npx eas-cli init
 
-# gera o APK Android (perfil preview)
+# gera o APK Android (perfil preview) na nuvem do EAS
 npx eas-cli build --platform android --profile preview
+
+# ou gera o APK na própria máquina (exige JDK 17 e Android SDK)
+npx eas-cli build --platform android --profile preview --local
 ```
 
 Ao final da build, o EAS mostra o link para baixar o `.apk`, que pode ser instalado diretamente em um celular Android.
