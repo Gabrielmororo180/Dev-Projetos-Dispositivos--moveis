@@ -1,6 +1,6 @@
 import type { Category } from '@/types/finance';
 
-// Categorias padrão pré-carregadas (no Checkpoint Final virão do SQLite).
+// Categorias padrão inseridas no primeiro boot (migration 1).
 export const categoriesMock: Category[] = [
   { id: 1, nome: 'Alimentação', tipo: 'despesa', icone: 'cart', cor: '#f97316' },
   { id: 2, nome: 'Moradia', tipo: 'despesa', icone: 'home', cor: '#6366f1' },

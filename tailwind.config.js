@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
+  // Com 'media' (padrão), o NativeWind na web lança "Cannot manually set color scheme"
+  // ao detectar mudanças no <head>. O app ainda não usa variantes dark:.
+  darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {
     extend: {

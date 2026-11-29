@@ -1,8 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { budgetsMock } from '@/mocks/budgets';
-import { categoriesMock } from '@/mocks/categories';
-import { transactionsMock } from '@/mocks/transactions';
+import { budgetsMock } from '@/database/seed-data/budgets';
+import { categoriesMock } from '@/database/seed-data/categories';
+import { transactionsMock } from '@/database/seed-data/transactions';
 
 // As categorias padrão mantêm os ids fixos porque as transações de demonstração apontam para eles.
 export async function seedDefaultCategories(db: SQLiteDatabase) {

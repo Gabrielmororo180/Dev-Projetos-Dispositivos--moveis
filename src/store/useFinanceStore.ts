@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 
-import { budgetsMock } from '@/mocks/budgets';
-import { categoriesMock } from '@/mocks/categories';
-import { transactionsMock } from '@/mocks/transactions';
+import { BudgetRepository } from '@/repositories/BudgetRepository';
+import { CategoryRepository } from '@/repositories/CategoryRepository';
+import { TransactionRepository, type NewTransaction } from '@/repositories/TransactionRepository';
 import type { Budget, Category, Transaction, TransactionFilter } from '@/types/finance';
 import { currentMonth } from '@/utils/date';
 import {
-  filterTransactions,
   getBalance,
   getBudgetsProgress,
   getExpensesByCategory,
@@ -19,31 +18,60 @@ interface FinanceState {
   categories: Category[];
   transactions: Transaction[];
   budgets: Budget[];
+  // Resultado do Extrato: filtro e busca (LIKE) são resolvidos pelo banco.
+  filteredTransactions: Transaction[];
   filter: TransactionFilter;
   search: string;
-  addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
-  setFilter: (filter: TransactionFilter) => void;
-  setSearch: (search: string) => void;
+  load: () => Promise<void>;
+  addTransaction: (transaction: NewTransaction) => Promise<void>;
+  setFilter: (filter: TransactionFilter) => Promise<void>;
+  setSearch: (search: string) => Promise<void>;
 }
 
-// Estado global do app. Por enquanto é populado com mocks e vive só em memória;
-// no Checkpoint Final os dados passam a vir dos repositories do SQLite.
-export const useFinanceStore = create<FinanceState>()((set) => ({
-  categories: categoriesMock,
-  transactions: transactionsMock,
-  budgets: budgetsMock,
-  filter: 'todas',
-  search: '',
-  addTransaction: (transaction) =>
-    set((state) => ({
-      transactions: [
-        ...state.transactions,
-        { ...transaction, id: Math.max(0, ...state.transactions.map((t) => t.id)) + 1 },
-      ],
-    })),
-  setFilter: (filter) => set({ filter }),
-  setSearch: (search) => set({ search }),
-}));
+// Descarta respostas antigas quando o usuário digita mais rápido que o banco responde.
+let filterRequestId = 0;
+
+// Estado global do app. O SQLite é a fonte da verdade e o store funciona como cache:
+// as ações gravam pelos repositories e recarregam o estado, e as telas só leem daqui.
+export const useFinanceStore = create<FinanceState>()((set, get) => {
+  const reloadFiltered = async () => {
+    const requestId = ++filterRequestId;
+    const { filter, search } = get();
+    const filteredTransactions = await TransactionRepository.findAll({ filter, search });
+    if (requestId === filterRequestId) set({ filteredTransactions });
+  };
+
+  return {
+    categories: [],
+    transactions: [],
+    budgets: [],
+    filteredTransactions: [],
+    filter: 'todas',
+    search: '',
+    load: async () => {
+      const [categories, transactions, budgets] = await Promise.all([
+        CategoryRepository.findAll(),
+        TransactionRepository.findAll(),
+        BudgetRepository.findAll(),
+      ]);
+      set({ categories, transactions, budgets });
+      await reloadFiltered();
+    },
+    addTransaction: async (transaction) => {
+      await TransactionRepository.create(transaction);
+      set({ transactions: await TransactionRepository.findAll() });
+      await reloadFiltered();
+    },
+    setFilter: async (filter) => {
+      set({ filter });
+      await reloadFiltered();
+    },
+    setSearch: async (search) => {
+      set({ search });
+      await reloadFiltered();
+    },
+  };
+});
 
 // Hooks derivados: as telas consomem estes seletores em vez de calcular nos componentes.
 
@@ -63,13 +91,7 @@ export function useRecentTransactions(limit = 5) {
 }
 
 export function useFilteredTransactions() {
-  const transactions = useFinanceStore((state) => state.transactions);
-  const filter = useFinanceStore((state) => state.filter);
-  const search = useFinanceStore((state) => state.search);
-  return useMemo(
-    () => sortByDateDesc(filterTransactions(transactions, filter, search)),
-    [transactions, filter, search],
-  );
+  return useFinanceStore((state) => state.filteredTransactions);
 }
 
 export function useTransaction(id: number) {

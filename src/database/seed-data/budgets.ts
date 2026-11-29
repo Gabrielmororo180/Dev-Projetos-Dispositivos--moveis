@@ -4,7 +4,7 @@ import { currentMonth } from '@/utils/date';
 const mes = currentMonth();
 
 // Metas do mês atual, com valores que exercitam os três níveis de alerta
-// (seguro, atenção e estourado) junto com src/mocks/transactions.ts.
+// (seguro, atenção e estourado) junto com seed-data/transactions.ts.
 export const budgetsMock: Budget[] = [
   { id: 1, categoria_id: 1, valor_limite: 900, mes_ano: mes },
   { id: 2, categoria_id: 2, valor_limite: 850, mes_ano: mes },

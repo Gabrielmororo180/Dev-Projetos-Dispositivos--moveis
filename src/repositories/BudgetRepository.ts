@@ -30,6 +30,11 @@ async function assertUnique(budget: NewBudget, ignoreId = 0) {
 }
 
 export const BudgetRepository = {
+  async findAll(): Promise<Budget[]> {
+    const db = await getDatabase();
+    return db.getAllAsync<Budget>(`SELECT ${COLUMNS} FROM meta ORDER BY mes_ano DESC, id`);
+  },
+
   async findByMonth(month: string): Promise<Budget[]> {
     const db = await getDatabase();
     return db.getAllAsync<Budget>(
