@@ -56,7 +56,7 @@ export default function NovaTransacaoScreen() {
   };
 
   // Validação básica dos campos obrigatórios; os schemas Zod entram na Sprint 5.
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const isoDate = parseBRDate(data);
     const nextErrors: FormErrors = {};
     if (valor <= 0) nextErrors.valor = 'Informe um valor maior que zero.';
@@ -67,7 +67,7 @@ export default function NovaTransacaoScreen() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || !isoDate || !categoriaId) return;
 
-    addTransaction({
+    await addTransaction({
       tipo,
       valor,
       descricao: descricao.trim(),

@@ -9,8 +9,9 @@ import { Pressable, Text } from 'react-native';
 import { EmptyState } from '@/components/EmptyState';
 import { colors } from '@/constants/theme';
 import { getDatabase } from '@/database/client';
+import { useFinanceStore } from '@/store/useFinanceStore';
 
-// A splash fica visível até o banco abrir e as migrations rodarem.
+// A splash fica visível até o banco abrir, as migrations rodarem e o store carregar os dados.
 SplashScreen.preventAutoHideAsync();
 
 type DatabaseStatus = 'loading' | 'ready' | 'error';
@@ -20,9 +21,10 @@ export default function RootLayout() {
 
   const openDatabase = useCallback(() => {
     getDatabase()
+      .then(() => useFinanceStore.getState().load())
       .then(() => setStatus('ready'))
       .catch((error: unknown) => {
-        console.error('Falha ao abrir o banco de dados', error);
+        console.error('Falha ao carregar os dados', error);
         setStatus('error');
       })
       .finally(() => SplashScreen.hideAsync());
@@ -41,7 +43,7 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" />
       {status === 'error' ? (
-        <EmptyState title="Não foi possível abrir o banco de dados">
+        <EmptyState title="Não foi possível carregar os dados">
           <Pressable onPress={retry} accessibilityRole="button">
             <Text className="font-semibold text-brand">Tentar novamente</Text>
           </Pressable>
