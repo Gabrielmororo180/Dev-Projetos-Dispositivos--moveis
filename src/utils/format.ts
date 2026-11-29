@@ -17,3 +17,9 @@ export function parseCurrencyInput(text: string): number {
   const digits = text.replace(/\D/g, '');
   return digits ? Number(digits) / 100 : 0;
 }
+
+export const HIDDEN_VALUE = 'R$ •••••';
+
+export function formatSignedCurrencyHidden(tipo: 'receita' | 'despesa'): string {
+  return `${tipo === 'receita' ? '+' : '-'} ${HIDDEN_VALUE}`;
+}

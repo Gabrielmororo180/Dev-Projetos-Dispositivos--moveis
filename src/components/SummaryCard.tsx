@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { formatCurrency } from '@/utils/format';
+import { formatCurrency, HIDDEN_VALUE } from '@/utils/format';
 
 type SummaryVariant = 'balance' | 'income' | 'expense';
 
@@ -8,6 +8,7 @@ interface SummaryCardProps {
   label: string;
   value: number;
   variant: SummaryVariant;
+  hidden?: boolean;
   className?: string;
 }
 
@@ -29,13 +30,19 @@ const styles: Record<SummaryVariant, { container: string; label: string; value: 
   },
 };
 
-export function SummaryCard({ label, value, variant, className = '' }: SummaryCardProps) {
+export function SummaryCard({
+  label,
+  value,
+  variant,
+  hidden = false,
+  className = '',
+}: SummaryCardProps) {
   const style = styles[variant];
 
   return (
     <View className={`rounded-2xl ${style.container} ${className}`}>
       <Text className={style.label}>{label}</Text>
-      <Text className={style.value}>{formatCurrency(value)}</Text>
+      <Text className={style.value}>{hidden ? HIDDEN_VALUE : formatCurrency(value)}</Text>
     </View>
   );
 }
