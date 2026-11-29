@@ -1,40 +1,42 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BudgetProgress, levelStyles } from '@/components/BudgetProgress';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
+import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { ProgressBar } from '@/components/ProgressBar';
 import { useBudgetsProgress } from '@/store/useFinanceStore';
-import { currentMonth, formatMonthLabel } from '@/utils/date';
+import { currentMonth } from '@/utils/date';
 import { getBudgetLevel, getBudgetTotals } from '@/utils/finance';
 import { formatCurrency, formatPercent } from '@/utils/format';
 
 export default function MetasScreen() {
-  const progress = useBudgetsProgress();
+  const [month, setMonth] = useState(currentMonth());
+  const progress = useBudgetsProgress(month);
   const totals = useMemo(() => getBudgetTotals(progress), [progress]);
 
   return (
     <ScrollView contentContainerClassName="gap-4 p-4 pb-8">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-xl font-bold text-slate-800">{formatMonthLabel(currentMonth())}</Text>
+      <MonthSwitcher month={month} onChange={setMonth} />
+
+      <View className="flex-row gap-3">
+        <Pressable
+          onPress={() => router.push({ pathname: '/meta/nova', params: { mes: month } })}
+          accessibilityRole="button"
+          className="flex-1 items-center rounded-xl bg-brand py-3 active:bg-brand-dark"
+        >
+          <Text className="text-base font-semibold text-white">Nova meta</Text>
+        </Pressable>
         <Pressable
           onPress={() => router.push('/categorias')}
           accessibilityRole="button"
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 active:bg-slate-50"
+          className="items-center rounded-xl border border-slate-200 bg-white px-4 py-3 active:bg-slate-50"
         >
-          <Text className="text-sm font-medium text-brand">Categorias</Text>
+          <Text className="text-base font-medium text-brand">Categorias</Text>
         </Pressable>
       </View>
-
-      <Pressable
-        onPress={() => router.push({ pathname: '/meta/nova', params: { mes: currentMonth() } })}
-        accessibilityRole="button"
-        className="items-center rounded-xl bg-brand py-4 active:bg-brand-dark"
-      >
-        <Text className="text-base font-semibold text-white">Nova meta</Text>
-      </Pressable>
 
       <Card>
         <Text className="text-sm text-slate-500">Orçamento total previsto</Text>

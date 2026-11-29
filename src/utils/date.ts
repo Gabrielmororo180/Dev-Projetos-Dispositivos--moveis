@@ -38,6 +38,11 @@ export function previousMonth(month: string): string {
   return monthOf(toISODate(new Date(year, monthNumber - 2, 1)));
 }
 
+export function nextMonth(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return monthOf(toISODate(new Date(year, monthNumber, 1)));
+}
+
 export function monthName(month: string): string {
   return MONTHS[Number(month.slice(5, 7)) - 1];
 }
