@@ -52,6 +52,8 @@ Além do controle de caixa tradicional, o aplicativo oferece acompanhamento visu
 - [ ] **Notificações Locais:**
   - [ ] Lembretes de vencimento de contas cadastradas como pendentes.
   - [ ] Alerta de limite orçamentário ultrapassando 80% da meta.
+- [ ] **Integração com o MCP do banco:**
+  - [ ] Usar o servidor MCP do banco (https://banco.mcp.ai) para importar o extrato e os saldos reais das contas, em vez do lançamento apenas manual.
 
 As funcionalidades adicionais que ficaram sem marcação estão justificadas na seção "Atualizações desde o último checkpoint".
 
@@ -242,6 +244,7 @@ No Checkpoint Final o app deixou de usar dados fake: tudo é salvo no SQLite do 
 - **Gráfico de rosca no Dashboard e gráfico de percentual por categoria:** a distribuição por categoria é mostrada com barras horizontais (Relatórios). Um gráfico exigiria uma biblioteca extra de desenho, e priorizei o CRUD completo e a persistência, que valem mais na avaliação.
 - **Filtro por período no Extrato:** a navegação por mês foi feita em Metas e Relatórios; o Extrato mantém busca e filtro por tipo.
 - **Exportação em CSV ou PDF, bloqueio por biometria ou senha e notificações locais:** são trabalhos futuros fora do escopo da disciplina; exigem módulos nativos adicionais e não eram requisitos básicos.
+- **Integração com o MCP do banco:** fica como trabalho futuro. O app foi planejado para funcionar 100% offline, e conectar a um serviço externo exigiria autenticação, tratamento de dados sensíveis e conexão com a internet, fora do escopo deste projeto.
 
 ### Próximas etapas
 
