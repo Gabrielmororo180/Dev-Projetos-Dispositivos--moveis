@@ -59,6 +59,12 @@ As funcionalidades adicionais que ficaram sem marcação estão justificadas na 
 
 ---
 
+## Card de destaques
+
+![Card de destaques do FinPulse](docs/card_destaques.png)
+
+---
+
 ## Protótipos de tela
 
 Os protótipos de interface e os fluxos de navegação da aplicação foram desenhados contemplando as diretrizes modernas de usabilidade mobile (tamanho de alvos de toque, legibilidade, acessibilidade e contraste visual).
