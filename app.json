@@ -44,6 +44,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "b4fc0aca-4046-4daf-af96-8d11b6bcaf2a"
+      }
+    },
+    "owner": "gabriel_mororo"
   }
 }
