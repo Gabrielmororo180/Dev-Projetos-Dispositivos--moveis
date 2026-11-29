@@ -1,5 +1,6 @@
+import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BudgetProgress, levelStyles } from '@/components/BudgetProgress';
 import { Card } from '@/components/Card';
@@ -16,7 +17,16 @@ export default function MetasScreen() {
 
   return (
     <ScrollView contentContainerClassName="gap-4 p-4 pb-8">
-      <Text className="text-xl font-bold text-slate-800">{formatMonthLabel(currentMonth())}</Text>
+      <View className="flex-row items-center justify-between">
+        <Text className="text-xl font-bold text-slate-800">{formatMonthLabel(currentMonth())}</Text>
+        <Pressable
+          onPress={() => router.push('/categorias')}
+          accessibilityRole="button"
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 active:bg-slate-50"
+        >
+          <Text className="text-sm font-medium text-brand">Categorias</Text>
+        </Pressable>
+      </View>
 
       <Card>
         <Text className="text-sm text-slate-500">Orçamento total previsto</Text>
